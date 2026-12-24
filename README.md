@@ -1,5 +1,7 @@
 # Meal Planner
 
+[![Tests](https://github.com/ChenMoskovitz/meal-planner-app/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/ChenMoskovitz/meal-planner-app/actions/workflows/tests.yml)
+
 A weekly dinner planner that turns a plan into a shopping list. Pick recipes for each day, set nutrition goals, and get the aggregated ingredient list for the week — scaled to how many people you're cooking for.
 
 **[Live app](https://meal-planner-app-ruby-ten.vercel.app)** · React + Supabase · 260 automated tests
