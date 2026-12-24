@@ -20,7 +20,10 @@ export class ErrorBoundary extends React.Component {
 
     render() {
         if (this.state.hasError) {
-            return (
+            // A route-level boundary passes its own in-page fallback so the
+            // header and nav tabs stay usable; the root boundary falls back
+            // to this full-page one when nothing else is left standing.
+            return this.props.fallback ?? (
                 <div className="flex items-center justify-center min-h-screen bg-surface p-4">
                     <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-line p-8 text-center">
                         <h1 className="text-2xl font-black text-stone-900 tracking-tight">Something went wrong</h1>

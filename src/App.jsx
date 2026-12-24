@@ -8,6 +8,23 @@ import Meals from './components/Meals/Meals.jsx';
 import MealPlan from "./components/MealPlan/MealPlan.jsx";
 import UserGoals from "./components/Goals/UserGoals.jsx";
 import NavTabs from './components/common/NavTabs.jsx';
+import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
+
+// Shown in place of a single crashed section. The header and nav above it
+// are a separate part of the tree, so they stay usable — switching tabs is
+// often enough to recover without a full reload.
+const sectionFallback = (
+    <div className="bg-white rounded-2xl shadow-lg border border-line p-8 text-center">
+        <h2 className="text-xl font-black text-stone-900 tracking-tight">This section hit a snag</h2>
+        <p className="text-stone-600 text-sm font-medium mt-2">
+            Try another tab, or reload the page if it keeps happening.
+        </p>
+    </div>
+);
+
+function withSectionBoundary(element) {
+    return <ErrorBoundary fallback={sectionFallback}>{element}</ErrorBoundary>;
+}
 
 function App() {
     const [session, setSession] = useState(null);
@@ -62,11 +79,11 @@ function App() {
                         sign-in fixtures land on "/" and wait for its heading, so
                         changing this default means updating them too. */}
                     <Route path="/" element={<Navigate to="/plan" replace />} />
-                    <Route path="/plan" element={<MealPlan />} />
-                    <Route path="/recipes" element={<Recipes />} />
-                    <Route path="/pantry" element={<Pantry />} />
-                    <Route path="/generator" element={<Meals />} />
-                    <Route path="/goals" element={<UserGoals />} />
+                    <Route path="/plan" element={withSectionBoundary(<MealPlan />)} />
+                    <Route path="/recipes" element={withSectionBoundary(<Recipes />)} />
+                    <Route path="/pantry" element={withSectionBoundary(<Pantry />)} />
+                    <Route path="/generator" element={withSectionBoundary(<Meals />)} />
+                    <Route path="/goals" element={withSectionBoundary(<UserGoals />)} />
 
                     {/* A stale bookmark or a typo lands on the plan rather than
                         on a blank page. */}
