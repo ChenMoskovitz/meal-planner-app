@@ -1,0 +1,7 @@
+# Keeps the build context small and keeps secrets out of it — credentials
+# are supplied at "docker run" time, never baked into the image.
+node_modules
+.env
+.env.local
+.DS_Store
+.pytest_cache
