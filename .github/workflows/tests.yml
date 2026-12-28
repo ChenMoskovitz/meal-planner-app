@@ -35,6 +35,18 @@ jobs:
 
       - run: npm test
 
+      # Proves the Dockerfile still builds. Placeholder values stand in for
+      # the real VITE_* secrets: Vite just needs something to inline into the
+      # bundle to produce one, it doesn't validate them against the real
+      # Supabase/Edamam projects, so there's nothing here that needs a secret.
+      - run: |
+          docker build \
+            --build-arg VITE_SUPABASE_URL=placeholder \
+            --build-arg VITE_SUPABASE_ANON_KEY=placeholder \
+            --build-arg VITE_EDAMAM_FOOD_ID=placeholder \
+            --build-arg VITE_EDAMAM_FOOD_KEY=placeholder \
+            -t meal-planner-app .
+
   # The MCP server is a separate Node package with its own dependency tree, so
   # the root `npm ci` above does not install it. Its own job keeps a failure here
   # from reading as a broken React app.
@@ -55,6 +67,12 @@ jobs:
         working-directory: mcp
 
       - run: npm test
+        working-directory: mcp
+
+      # Proves the Dockerfile still builds. No secrets needed: unlike the
+      # frontend image, this one reads credentials at "docker run" time,
+      # not at build time, so there's nothing for this step to supply.
+      - run: docker build -t meal-planner-mcp .
         working-directory: mcp
 
   playwright:

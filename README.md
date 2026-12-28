@@ -83,6 +83,46 @@ pytest tests/ -v
 
 > The E2E suite **deletes every row owned by `TEST_USER_*`** at the start of each run. Point it at a throwaway account, never your own.
 
+## Docker
+
+Both packages have a Dockerfile — a second way to run either one that isn't Vercel or a bare `npm` install.
+
+**The app.** Vite inlines every `VITE_*` variable into the built JS at build time, so they're passed in as build arguments rather than runtime ones:
+
+```bash
+docker build \
+  --build-arg VITE_SUPABASE_URL=... \
+  --build-arg VITE_SUPABASE_ANON_KEY=... \
+  --build-arg VITE_EDAMAM_FOOD_ID=... \
+  --build-arg VITE_EDAMAM_FOOD_KEY=... \
+  -t meal-planner-app .
+docker run --rm -p 8080:80 meal-planner-app
+```
+
+`http://localhost:8080` serves the app via nginx, with the same SPA fallback `vercel.json` already does for the live site — any path nginx doesn't recognize serves `index.html` so React Router can take over.
+
+**The MCP server** (`cd mcp` first) takes its credentials at *run* time instead, since it's a long-running process rather than a static bundle:
+
+```bash
+docker build -t meal-planner-mcp .
+docker run -i --rm --env-file ../.env meal-planner-mcp
+```
+
+That alone won't do much — MCP talks JSON-RPC over stdin/stdout, not HTTP, so there's no URL to open. To actually use it, an MCP client needs to run the container itself rather than `node` directly:
+
+```json
+{
+  "mcpServers": {
+    "meal-planner": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "--env-file", "/absolute/path/to/meal-planner-app/.env", "meal-planner-mcp"]
+    }
+  }
+}
+```
+
+The `-i` flag is the important part: it keeps stdin open so the client's JSON-RPC messages actually reach the container. Without it, Docker closes stdin immediately and the server never receives anything.
+
 ## The MCP server
 
 `mcp/` is a [Model Context Protocol](https://modelcontextprotocol.io) server — a separate Node package that exposes the planner to an AI assistant. Its own dependency tree, its own CI job.
