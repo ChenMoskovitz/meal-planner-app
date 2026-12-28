@@ -1,0 +1,18 @@
+# Keeps the build context small and, more importantly, keeps real
+# secrets out of it: "docker build" sends everything in this directory
+# that isn't listed here to the Docker daemon, .env included if we let it.
+node_modules
+dist
+.git
+.env
+.env.local
+.idea
+.DS_Store
+__pycache__
+.pytest_cache
+.claude
+
+# This app's own concern only — the MCP server and Playwright suite are
+# separate deployables with no reason to be in this image.
+mcp
+tests
