@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../config/supabaseClient.js';
 import { useToast } from '../common/ToastProvider.jsx';
+import { reportError } from '../../utils/errorTracking.js';
 
 function UserGoals() {
     const { showError } = useToast();
@@ -36,7 +37,7 @@ function UserGoals() {
             .maybeSingle();
 
         if (error) {
-            console.error("Error fetching goals:", error);
+            reportError("Error fetching goals:", error);
             return;
         }
 
@@ -70,7 +71,7 @@ function UserGoals() {
                 }
             );
         if (error) {
-            console.error("Error saving goals:", error);
+            reportError("Error saving goals:", error);
             showError(`Could not save your targets: ${error.message}`);
         }
         if (!error) {

@@ -4,6 +4,7 @@ import fetchNutrition from '../../utils/edamamNutrition.js';
 import { formatIngredientNutrition } from '../../utils/nutritionHelper.js';
 import IngredientSearch from "../IngredientSearch.jsx";
 import { useToast } from '../common/ToastProvider.jsx';
+import { reportError } from '../../utils/errorTracking.js';
 
 function Pantry() {
     const [name, setName] = useState('');
@@ -44,6 +45,7 @@ function Pantry() {
             setQuantity(1);
             fetchIngredients();
         } else {
+            reportError(`Could not save "${name}":`, error);
             showError(`Could not save "${name}": ${error.message}`);
         }
     }
@@ -77,6 +79,7 @@ function Pantry() {
                 showSuccess(`Updated! 1${unitType} of ${item.name} is ${perUnit.calories.toFixed(4)} kcal.`);
                 fetchIngredients();
             } else {
+                reportError(`Could not save the nutrition data for "${item.name}":`, error);
                 showError(`Could not save the nutrition data for "${item.name}": ${error.message}`);
             }
         } else {

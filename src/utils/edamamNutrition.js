@@ -1,3 +1,5 @@
+import { reportError } from './errorTracking.js';
+
 const fetchNutrition = async (ingredientName) => {
     // The same food-database credentials IngredientSearch uses. This read
     // VITE_EDAMAM_APP_ID/KEY, which were never set anywhere but CI, so the
@@ -14,7 +16,7 @@ const fetchNutrition = async (ingredientName) => {
         // Pick the first food result found
         return data.hints[0]?.food;
     } catch (error) {
-        console.error("Fetch failed:", error);
+        reportError("Fetch failed:", error);
     }
 };
 
