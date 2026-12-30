@@ -1,4 +1,5 @@
 import React from 'react';
+import * as Sentry from '@sentry/react';
 
 // Class component because React has no hook equivalent of
 // getDerivedStateFromError / componentDidCatch yet.
@@ -13,9 +14,9 @@ export class ErrorBoundary extends React.Component {
     }
 
     componentDidCatch(error, info) {
-        // The only record of a crash today. Swap for a real error-tracking
-        // service (e.g. Sentry) if one gets added later.
         console.error('Uncaught error in the component tree:', error, info.componentStack);
+        // No-op if Sentry was never initialized (no VITE_SENTRY_DSN set).
+        Sentry.captureException(error, { extra: { componentStack: info.componentStack } });
     }
 
     render() {
