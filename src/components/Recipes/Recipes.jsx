@@ -4,6 +4,7 @@ import { getRecipeNutrition } from '../../utils/nutritionHelper.js';
 import IngredientSearch from '../IngredientSearch';
 import { useToast } from '../common/ToastProvider.jsx';
 import { useConfirm } from '../common/ConfirmProvider.jsx';
+import { reportError } from '../../utils/errorTracking.js';
 
 const IMAGE_BUCKET = 'recipe-images';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -66,7 +67,7 @@ function Recipes() {
             .order('name', { ascending: true });
         // Supabase reports failures in `error` rather than throwing, so an
         // unchecked call fails silently and leaves the screen blank.
-        if (error) console.error('Failed to load recipes:', error);
+        if (error) reportError('Failed to load recipes:', error);
         if (data) setRecipes(data);
     }
 
@@ -84,7 +85,7 @@ function Recipes() {
             .eq('recipe_id', recipeId);
 
         if (error) {
-            console.error('Failed to load recipe ingredients:', error);
+            reportError('Failed to load recipe ingredients:', error);
             setIngredientsError("Couldn't load this recipe's ingredients.");
             setRecipeIngredients([]); // don't leave the previous recipe's bubbles on screen
             return;
@@ -113,7 +114,7 @@ function Recipes() {
 
         // Treating a failed lookup as "not here yet" would insert a second row.
         if (lookupError) {
-            console.error('Failed to check for an existing ingredient row:', lookupError);
+            reportError('Failed to check for an existing ingredient row:', lookupError);
             showError("Couldn't add that ingredient. Try again.");
             return;
         }
@@ -135,7 +136,7 @@ function Recipes() {
                 }]);
 
         if (error) {
-            console.error('Failed to add ingredient:', error);
+            reportError('Failed to add ingredient:', error);
             showError("Couldn't add that ingredient. Try again.");
         }
 
@@ -160,7 +161,7 @@ function Recipes() {
         const {error} = await supabase.from('recipes').insert([{ name: trimmedTitle, type: newRecipeType || null }]);
 
         if (error) {
-            console.error('Failed to create recipe:', error);
+            reportError('Failed to create recipe:', error);
             setCreateError("Couldn't create that recipe. Try again.");
             return;
         }
@@ -187,7 +188,7 @@ function Recipes() {
         if (lookupId !== unitLookupRef.current) return;
 
         if (error) {
-            console.error('Failed to look up the ingredient unit:', error);
+            reportError('Failed to look up the ingredient unit:', error);
             return;
         }
 
@@ -215,7 +216,7 @@ function Recipes() {
             .eq('ingredient_id', ingredientId);
 
         if (error) {
-            console.error('Failed to update ingredient amount:', error);
+            reportError('Failed to update ingredient amount:', error);
             showError("Couldn't update that amount. Try again.");
         }
 
@@ -233,7 +234,7 @@ function Recipes() {
             .eq('ingredient_id', ingredientId);
 
         if (error) {
-            console.error('Failed to remove ingredient:', error);
+            reportError('Failed to remove ingredient:', error);
             showError("Couldn't remove that ingredient. Try again.");
         }
 
@@ -263,7 +264,7 @@ function Recipes() {
             .eq('id', selectedRecipe.id);
 
         if (error) {
-            console.error("Error updating recipe:", error);
+            reportError("Error updating recipe:", error);
             showError("Couldn't save this recipe. Try again.");
             return;
         }
@@ -289,7 +290,7 @@ function Recipes() {
         const { error } = await supabase.from('recipes').delete().eq('id', recipeId);
 
         if (error) {
-            console.error('Failed to delete recipe:', error);
+            reportError('Failed to delete recipe:', error);
             showError("Couldn't delete this recipe. Try again.");
             return;
         }
@@ -326,7 +327,7 @@ function Recipes() {
             .limit(1);
 
         if (lookupError) {
-            console.error('Failed to look up the ingredient:', lookupError);
+            reportError('Failed to look up the ingredient:', lookupError);
             showError("Couldn't add that ingredient. Try again.");
             return;
         }
@@ -353,7 +354,7 @@ function Recipes() {
                 .single();
 
             if (createError) {
-                console.error("Insert error:", createError.message);
+                reportError("Insert error:", createError);
                 showError("Couldn't add that ingredient. Try again.");
                 return;
             }
@@ -415,7 +416,7 @@ function Recipes() {
         const { error: uploadError } = await supabase.storage.from(IMAGE_BUCKET).upload(fileName, file);
 
         if (uploadError) {
-            console.error('Failed to upload recipe image:', uploadError);
+            reportError('Failed to upload recipe image:', uploadError);
             setImageError("Couldn't upload that image. Try again.");
             setUploadingImage(false);
             return;
@@ -429,7 +430,7 @@ function Recipes() {
             .eq('id', selectedRecipe.id);
 
         if (updateError) {
-            console.error('Failed to save the recipe image URL:', updateError);
+            reportError('Failed to save the recipe image URL:', updateError);
             setImageError("Uploaded, but couldn't attach the image to the recipe.");
             setUploadingImage(false);
             return;

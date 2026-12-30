@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { reportError } from '../utils/errorTracking.js';
 
 const IngredientSearch = ({ onSelect, hideLabel = false }) => {
     const [query, setQuery] = useState('');
@@ -72,7 +73,7 @@ const IngredientSearch = ({ onSelect, hideLabel = false }) => {
             setSearchedQuery(query);
         } catch (err) {
             if (err.name === 'AbortError') return; // superseded by a newer search
-            console.error("Error fetching food from Edamam:", err);
+            reportError("Error fetching food from Edamam:", err);
             setResults([]);
             setError("Couldn't reach the food database. Try again.");
         } finally {

@@ -5,6 +5,7 @@ import { batchesFor, sumWeeklyIngredients, roundAmount } from '../../utils/shopp
 import { getSundayOfCurrentWeek, toLocalDateString, getWeekDaysFromSunday } from '../../utils/weekDates.js';
 import { useToast } from '../common/ToastProvider.jsx';
 import { useConfirm } from '../common/ConfirmProvider.jsx';
+import { reportError } from '../../utils/errorTracking.js';
 
 function MealPlan() {
     // --- 1. Helper Logic for Dates ---
@@ -123,7 +124,7 @@ function MealPlan() {
             .select('*')
             .in('day_of_week', weekDates);
 
-        if (loadError) return console.error(loadError);
+        if (loadError) return reportError('Failed to load the saved plan:', loadError);
 
         if (planData.length > 0 && planData[0].planned_servings) {
             setGlobalPlannedServings(planData[0].planned_servings);
@@ -228,7 +229,7 @@ function MealPlan() {
 
             showSuccess("Weekly plan saved.");
         } catch (error) {
-            console.error('Failed to save the weekly plan:', error);
+            reportError('Failed to save the weekly plan:', error);
             showError("Failed to save: " + error.message);
         }
     }
@@ -285,7 +286,7 @@ function MealPlan() {
             .select(`recipe_id, amount, ingredients:ingredient_id (name, unit_type)`)
             .in('recipe_id', recipeIds);
 
-        if (error) return console.error(error);
+        if (error) return reportError('Failed to build the shopping list:', error);
 
         // Group ingredients so "Onion" doesn't appear 5 times
         const totals = sumWeeklyIngredients(occurrences, data);
@@ -319,6 +320,7 @@ function MealPlan() {
         if (!error) {
             fetchPermanentList();
         } else {
+            reportError(`Could not add "${itemName}" to the shopping list:`, error);
             showError(`Could not add "${itemName}" to the shopping list: ${error.message}`);
         }
     }
@@ -734,7 +736,7 @@ function MealPlan() {
                                         .lte('created_at', lastDay);
 
                                     if (error) {
-                                        console.error(error);
+                                        reportError('Failed to clear the list:', error);
                                         return showError("Failed to clear the list: " + error.message);
                                     }
                                     fetchPermanentList();
