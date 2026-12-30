@@ -29,6 +29,9 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
 ARG VITE_EDAMAM_FOOD_ID
 ARG VITE_EDAMAM_FOOD_KEY
+# Optional: Sentry error tracking. Leave it unset and the app just doesn't
+# report errors — nothing checks for it, so an empty value is never an error.
+ARG VITE_SENTRY_DSN
 
 # Vite's build step reads process.env, not Docker's ARG values directly —
 # ARG only exists at build time and isn't automatically exported as a
@@ -36,7 +39,8 @@ ARG VITE_EDAMAM_FOOD_KEY
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
     VITE_EDAMAM_FOOD_ID=$VITE_EDAMAM_FOOD_ID \
-    VITE_EDAMAM_FOOD_KEY=$VITE_EDAMAM_FOOD_KEY
+    VITE_EDAMAM_FOOD_KEY=$VITE_EDAMAM_FOOD_KEY \
+    VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 
 # Produces the static site (HTML/CSS/JS) in /app/dist.
 RUN npm run build

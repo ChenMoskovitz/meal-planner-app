@@ -83,6 +83,24 @@ pytest tests/ -v
 
 > The E2E suite **deletes every row owned by `TEST_USER_*`** at the start of each run. Point it at a throwaway account, never your own.
 
+## Error tracking
+
+[Sentry](https://sentry.io) (free tier) reports crashes — both the ones React's
+error boundary catches, and the ones caught around Supabase/Edamam calls
+throughout the app — to a dashboard instead of only to whoever's browser console
+happened to be open. It's entirely optional: without a `VITE_SENTRY_DSN` set,
+error tracking is simply off and nothing else changes.
+
+```bash
+# .env
+VITE_SENTRY_DSN=https://xxxxx@xxxxx.ingest.sentry.io/xxxxx
+```
+
+Get one by creating a free Sentry account, making a new project (platform:
+React), and copying the DSN it gives you. No session replay and no
+performance tracing are enabled — just exception reports — and no user
+information (email, id, IP) is ever attached to them.
+
 ## Docker
 
 Both packages have a Dockerfile — a second way to run either one that isn't Vercel or a bare `npm` install.
